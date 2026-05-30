@@ -13,8 +13,25 @@ void monster::takeDamage(int damage) {
 void monster::upgradeFromNormalCard() {
     BaseATK += 1;
     ATK = BaseATK;
-    GrowATK = 1;
     maxHP += GrowHP;
+    HP = maxHP;
+    isAlive = true;
+}
+
+void monster::upgradeFromEpicCard() {
+    BaseATK += 1;
+    ATK = BaseATK;
+    GrowATK += 1.0f;
+    maxHP += GrowHP + 10;
+    HP = maxHP;
+    isAlive = true;
+}
+
+void monster::upgradeFromLegendCard() {
+    BaseATK += 2;
+    ATK = BaseATK;
+    GrowATK += 1.0f;
+    maxHP += GrowHP + 20;
     HP = maxHP;
     isAlive = true;
 }

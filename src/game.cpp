@@ -1,4 +1,6 @@
 #include "game.h"
+#include <vector>
+#include <cstdio>
 Game::Game() : battleManager(nullptr), player(nullptr), currentMonster(nullptr) {}
 Game::~Game() {
     Cleanup();
@@ -17,6 +19,18 @@ void Game::Init() {
     // 載入 UI   
     ui.LoadResources();
     CardDatabase::initialize();
+    
+    // 驗證所有卡牌
+    std::vector<std::string> validationErrors;
+    if (!CardDatabase::validateAllCards(validationErrors)) {
+        fprintf(stderr, "=== 卡牌驗證失敗 ===\n");
+        for (const auto& err : validationErrors) {
+            fprintf(stderr, "錯誤: %s\n", err.c_str());
+        }
+        fprintf(stderr, "=====================\n");
+    } else {
+        fprintf(stdout, "[OK] 所有卡牌驗證通過\n");
+    }
 }
 
 void Game::Run() {//跑的過程
@@ -49,12 +63,12 @@ void Game::Update() {
                 if (player != nullptr && player->HP <= 0) {
                     ui.SetMenuState(3); // 失敗
                 }
-                else if (battleManager->IsMonsterDead()){ 
-                    if (battleManager->GetCurrentLevel() == 2) {
-                    ui.SetMenuState(4); 
-                    } 
+                else if (battleManager->IsMonsterDead()){
+                    if (battleManager->GetCurrentLevel() == 11) {
+                        ui.SetMenuState(4); // 勝利
+                    }
                     else {
-                    battleManager->EnterRewardPhase(); 
+                        battleManager->EnterRewardPhase();
                     }
                 }
             }

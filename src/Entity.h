@@ -31,11 +31,15 @@ class Player{
     std::vector<Card> discardPile;
     std::vector<Card> burnPile;
     void drawCard(int amount);
+    void burnCard(const Card& card) {
+        burnPile.push_back(card);
+    }
     void takeDamage(int damage);
     virtual bool PlayCardLogic(Card& card)=0;
     virtual bool shouldForceEndTurn() { return false; }
     virtual void ResetForNextTurn();
     virtual void InitBasicDeck()=0;
+    void InitStates();
     void discardHand();
 
 
@@ -58,15 +62,33 @@ class warrior:public Player{
         Coin -= amount;
         if (Coin < 0) Coin = 0;
     }
+    
     void EndCombo();
     bool shouldForceEndTurn() override { return is_Fail_End_Turn; }
+
+    bool ComboCoin = false;
+    bool RECOVER = false;
     bool Buffenemy = false;
+    bool AIR_ATTACK = false;
+    bool READY_TO_STRIKE = false;
+    bool DEF_DELAY = false;
+    bool FATE = false;
+    bool COMBO_CHANGE = false;
+    bool FAIR_TRADE = false;
+    bool LEGENDARY_COMBO = false;
+
+    int ComboReachRequirement=5;
+    
     int getCombo(){return Combo;}
-    private:
+    std::string getNextRequirement();
     int Coin = 2;
     int maxCoin=2;
     bool UseB=true;
+
+    private:
     void InitBasicDeck();
+   
+    int playCardCount=0;
 
     
 };

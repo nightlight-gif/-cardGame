@@ -18,6 +18,7 @@ private:
     std::unordered_map<CardID, Texture2D> cardTextures;
     Texture2D warriorTexture;
     Texture2D backgroundTexture;
+    Texture2D monsterTexture;
 
     const float cardWidth = 160.0f;
     const float cardHeight = 240.0f;

@@ -22,11 +22,13 @@ class BattleManager {
     UI* ui;
     BattleEngine* engine;
     int currentLevel;
-    const int MAX_LEVEL = 2;
+    const int MAX_LEVEL = 11;
     BattleState currentState;
 
     std::vector<Card> cardChoices;         
     std::vector<EpicBuffType> buffChoices;
+    std::vector<Card> epicBuffChoices;
+    std::vector<Card> legendCardChoices;
 
     void ProcessPlayerTurn();
     void ProcessMonsterTurn();
@@ -36,6 +38,7 @@ class BattleManager {
 
     void GenerateCardChoices();
     void GenerateEpicBuffChoices();
+    void GenerateLegendCardChoices();
 
 public:
     BattleManager(Player* p, monster* m,UI* u);
@@ -47,3 +50,5 @@ public:
     bool IsMonsterDead() const;
 };
 #endif
+
+//改UI出牌問題

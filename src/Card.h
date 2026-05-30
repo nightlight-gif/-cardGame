@@ -22,7 +22,33 @@ enum class CardEffect{
     MONSTER_BUFF_DRAW,//挑釁
     ODD_EVEN_BUFF,//節奏感
     COIN_TO_HP_LIMIT,//餘裕
-    RECOVER_COIN_IF_COMBO_0//沉穩應對
+    RECOVER_COIN_IF_COMBO_0,//沉穩應對
+
+    //史詩卡
+    EXPLODE,//連環爆發
+    COMBO_COIN,//黃金律動
+    RECOVER,//生命汲取
+    CRAZY_DRAW,//快速裝填
+    AIR_ATTACK,//烈空斬
+    SHIELD_WALL,//盾牆
+    COMBO_ATK,//連擊狂熱    
+    SHIELD_BASH,//盾擊
+    DETECT,//破綻偵測
+    IRON_WIND,//鋼鐵旋風
+    READY_TO_STRIKE,//蓄勢
+
+    //傳說卡
+    DEF_DELAY,//絕對防禦
+    FATE,//命運
+    COMBO_CHANGE,//狂戰士之魂
+    FAIR_TRADE,//均衡天秤
+    LEGENDARY_COMBO,//傳說之證
+    LAST_STAND//最後的決斷
+
+    
+
+
+
 };
 enum class CardID {
     END_COMBO_DRAW = 0,
@@ -37,7 +63,29 @@ enum class CardID {
     MONSTER_BUFF_DRAW = 9,
     ODD_EVEN_BUFF = 10,
     COIN_TO_HP_LIMIT = 11,
-    RECOVER_COIN_IF_COMBO_0 = 12
+    RECOVER_COIN_IF_COMBO_0 = 12,
+
+     //史詩卡
+    EXPLODE=13,//連環爆發
+    COMBO_COIN=14,//黃金律動
+    RECOVER=15,//生命汲取
+    CRAZY_DRAW=16,//快速裝填
+    AIR_ATTACK=17,//烈空斬
+    SHIELD_WALL=18,//盾牆
+    COMBO_ATK=19,//連擊狂熱
+    SHIELD_BASH=20,//盾擊
+    DETECT=21,//破綻偵測
+    IRON_WIND=22,//鋼鐵旋風
+    READY_TO_STRIKE=23,//蓄勢
+
+    //傳說卡
+    DEF_DELAY=24,//絕對防禦
+    FATE=25,//命運
+    COMBO_CHANGE=26,//狂戰士之魂
+    FAIR_TRADE=27,//均衡天秤
+    LEGENDARY_COMBO=28,//傳說之證
+    LAST_STAND=29//最後的決斷
+
 };
 class Card{
     public:

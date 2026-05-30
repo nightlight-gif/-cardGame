@@ -18,11 +18,11 @@ enum class EpicBuffType{
 class monster{
     public:
     std::string name = "Slime";
-    int HP=45;
-    int maxHP=45;
+    int HP=5;
+    int maxHP=5;
     int ATK=0;
     int DEF=0;
-    int BaseATK=3;
+    int BaseATK=5;
     float GrowATK=1.0;
     int BaseDEF = 0;
     int GrowHP =20;
@@ -38,6 +38,8 @@ class monster{
     bool buffenemy = false;
     void takeDamage(int damage);
     void upgradeFromNormalCard();
+    void upgradeFromEpicCard();
+    void upgradeFromLegendCard();
     void applyEpicBuff(EpicBuffType buffType);
     void ResetForNextTurn(Player* player);
     void ExecuteTurn(Player* player);

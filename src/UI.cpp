@@ -5,20 +5,28 @@ UI::~UI() {
     UnloadResources();
 }
 void UI::LoadResources(){
-    for(int i=0;i<=12;++i){
+    
+    for(int i = 0; i <= 29; ++i){
         CardID id = static_cast<CardID>(i);
         std::string fullPath = texturePath + std::to_string(i) + ".png";
 
         cardTextures[id] = LoadTexture(fullPath.c_str());
+        
         if (cardTextures[id].id == 0) {
             TraceLog(LOG_ERROR, "Failed to load card texture: %s", fullPath.c_str());
+        } else {
+            // 套用過濾器。不知道是啥但會提升畫質
+            GenTextureMipmaps(&cardTextures[id]);
+            SetTextureFilter(cardTextures[id], TEXTURE_FILTER_TRILINEAR);
         }
     }//i<卡數
+    
     warriorTexture = LoadTexture("resources/warrior.png");
+
     backgroundTexture = LoadTexture("resources/battle_bg.png");
 
-
-}  
+    monsterTexture = LoadTexture("resources/monster.png");
+}
 void UI::UnloadResources() {
     for (auto& pair : cardTextures) {
         UnloadTexture(pair.second);
@@ -26,6 +34,7 @@ void UI::UnloadResources() {
     cardTextures.clear();
     UnloadTexture(warriorTexture);
     UnloadTexture(backgroundTexture);
+    UnloadTexture(monsterTexture);
 }
 void UI::DrawStartMenu(){
     ClearBackground(BLACK);
@@ -47,8 +56,8 @@ void UI::DrawCharacterSelect(){
     DrawRectangleRec(warriorBox, GRAY);
     
     // 繪製戰士圖 (假設原圖較大，縮放 0.5f)
-    Vector2 warriorPos = { 560, 220 };
-    DrawTextureEx(warriorTexture, warriorPos, 0.0f, 0.5f, WHITE);
+    Vector2 warriorPos = { 515, 170 };
+    DrawTextureEx(warriorTexture, warriorPos, 0.0f, 0.12f, WHITE);
     
     DrawText("WARRIOR", 595, 480, 20, GOLD);
 
@@ -71,11 +80,17 @@ void UI::DrawBattleState(Player* p, monster* m, int level){
     if(w!=nullptr) {
         DrawText(TextFormat("COIN: %d", w->getCoin()), 50, 500, 20, GOLD);
         DrawText(TextFormat("COMBO: %d", w->getCombo()), 50, 455, 20, GOLD);
+        DrawText(TextFormat("NEXT: %s", w->getNextRequirement().c_str()), 50, 410, 20, GOLD);
     }
     // 怪物狀態 (右上)
     DrawRectangle(930, 80, 300, 25, BLACK);
     DrawRectangle(930, 80, (int)(300 * ((float)m->HP / m->maxHP)), 25, RED);
     DrawText(TextFormat("%s HP: %d/%d", m->name.c_str(), m->HP, m->maxHP), 940, 85, 18, WHITE);
+    DrawText(TextFormat("ATK: %d", m->ATK), 930, 50, 20, RED);
+
+    Vector2 monsterPos = { 950.0f, 130.0f };
+    DrawTextureEx(monsterTexture, monsterPos, 0.0f, 0.3f, WHITE);
+
 
     // 結束回合按鈕
     Rectangle endTurnBtn = { 1100, 620, 150, 50 };
@@ -83,29 +98,78 @@ void UI::DrawBattleState(Player* p, monster* m, int level){
     DrawText("END TURN", 1130, 635, 18, WHITE);
     if (CheckCollisionPointRec(GetMousePosition(), endTurnBtn)) DrawRectangleLinesEx(endTurnBtn, 2, WHITE);
 }
-void UI::DrawPlayerHand(const std::vector<Card>& hand){
-    const float baseWidth = 1056.0f; 
-    float scale = 0.22f;             
-    float spacing = 190.0f;          
-    float cardFinalWidth = baseWidth * scale;
 
-    float totalWidth = ((hand.size() - 1) * spacing) + cardFinalWidth;
+void UI::DrawPlayerHand(const std::vector<Card>& hand) {
+    if (hand.empty()) return; // 沒手牌就不畫
+
+    const float baseWidth = 1056.0f; 
+    const float baseHeight = 1408.0f; 
+
+    const float normalScale = 0.18f;  // 未選中時縮小
+    const float hoverScale = 0.24f;   // 指到時放大             
+    float spacing = 228.0f;           // 間距(包含0.2張牌的空隙)
+
+    float normalFinalWidth = baseWidth * normalScale; 
+    float totalWidth = ((hand.size() - 1) * spacing) + normalFinalWidth;
     float startX = (GetScreenWidth() - totalWidth) / 2.0f;
+    float startY = 480.0f;
+
+    int hoveredIndex = -1; 
+    Vector2 mousePos = GetMousePosition();
+
+    // 碰撞判定
+    for (int i = (int)hand.size() - 1; i >= 0; i--) {
+        float cardX = startX + i * spacing;
+        Rectangle cardRect = { cardX, startY, normalFinalWidth, baseHeight * normalScale };
+        
+        if (CheckCollisionPointRec(mousePos, cardRect)) {
+            hoveredIndex = i;
+            break; // 到最上層被指到的牌停止
+        }
+    }
+
+    // 畫半透明
     for (int i = 0; i < hand.size(); i++) {
-        // 手牌放在下方
-        Vector2 pos = { startX + i * spacing, 400.0f };
-        DrawCardImage(hand[i].id, pos, 0.22f);
+        if (i == hoveredIndex) continue; // 跳過被指到的那張
+
+        Vector2 pos = { startX + i * spacing, startY };
+        if (cardTextures.count(hand[i].id)) {
+            DrawTextureEx(cardTextures[hand[i].id], pos, 0.0f, normalScale, Fade(WHITE, 0.6f));
+        }
+    }
+
+    // 畫選中的牌 
+    if (hoveredIndex != -1) {
+        float hoverWidth = baseWidth * hoverScale;
+        float hoverHeight = baseHeight * hoverScale;
+        
+        // 放大的卡片中心對齊
+        Vector2 popPos = {
+            startX + hoveredIndex * spacing - ((hoverWidth - normalFinalWidth) / 2.0f),
+            startY - (hoverHeight - (baseHeight * normalScale)) 
+        };
+
+        if (cardTextures.count(hand[hoveredIndex].id)) {
+            DrawTextureEx(cardTextures[hand[hoveredIndex].id], popPos, 0.0f, hoverScale, WHITE);
+        }
     }
 }
 void UI::DrawCardChoices(const std::vector<Card>& choices){
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
     DrawText("CHOOSE A NEW CARD", 480, 180, 30, GOLD);
 
-    float startX = GetScreenWidth() / 2.0f - (choices.size() * 220.0f) / 2.0f;
+    const float baseWidth = 1056.0f;
+    const float rewardScale = 0.25f;
+    const float cardWidth = baseWidth * rewardScale;  // ~264f
+    const float spacing = cardWidth * 1.2f;  // 卡牌寬度 + 0.2倍空隙
+    
+    float totalWidth = (choices.size() - 1) * spacing + cardWidth;
+    float startX = GetScreenWidth() / 2.0f - totalWidth / 2.0f;
+    
     for (int i = 0; i < choices.size(); i++) {
         // 獎勵選牌放在畫面中央
-        Vector2 pos = { startX + i * 220.0f, 250.0f };
-        DrawCardImage(choices[i].id, pos, 0.25f);
+        Vector2 pos = { startX + i * spacing, 250.0f };
+        DrawCardImage(choices[i].id, pos, rewardScale);
     }
 }
 void UI::DrawGameOverScreen(){
@@ -152,35 +216,24 @@ int UI::GetClickedCardIndex(const std::vector<Card>& cards, bool isReward) {
     Vector2 mousePos = GetMousePosition();
     
     
-    const float baseWidth = 150.0f;
-    const float baseHeight = 220.0f;
-    float scale = isReward ? 1.2f : 0.8f;
-    float currentSpacing = isReward ? 220.0f : 170.0f;
+   const float baseWidth = 1056.0f;
+    const float baseHeight = 1408.0f;
     
+    float scale = isReward ? 0.25f : 0.18f;
+    float currentSpacing = isReward ? 220.0f : 228.0f; 
+
     float cardFinalWidth = baseWidth * scale;
     float cardFinalHeight = baseHeight * scale;
 
-    
     float totalContentWidth = ((cards.size() - 1) * currentSpacing) + cardFinalWidth;
     
     float startX = (GetScreenWidth() - totalContentWidth) / 2.0f;
-    float startY = isReward ? 250.0f : 400.0f;
+    float startY = isReward ? 250.0f : 480.0f;
 
-    // 額外判定範圍
-    float padding = 20.0f; 
-
-    for (int i = 0; i < cards.size(); i++) {
+    for (int i = (int)cards.size() - 1; i >= 0; i--) {
         float cardX = startX + (i * currentSpacing);
 
-        Rectangle cardRect = { 
-            cardX - (padding / 2.0f), 
-            startY - (padding / 2.0f), 
-            cardFinalWidth + padding, 
-            cardFinalHeight + padding 
-        };
-
-        // 除錯用：畫出判定框
-        DrawRectangleLinesEx(cardRect, 2, GREEN);
+        Rectangle cardRect = { cardX, startY, cardFinalWidth, cardFinalHeight };
 
         if (CheckCollisionPointRec(mousePos, cardRect)) {
             return i;
@@ -188,3 +241,5 @@ int UI::GetClickedCardIndex(const std::vector<Card>& cards, bool isReward) {
     }
     return -1;
 }
+
+//實作史詩卡牌 並 優化界面
