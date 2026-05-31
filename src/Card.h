@@ -40,7 +40,7 @@ enum class CardEffect{
     //傳說卡
     DEF_DELAY,//絕對防禦
     FATE,//命運
-    COMBO_CHANGE,//狂戰士之魂
+    COMBO_CHANGE,//失控侵蝕
     FAIR_TRADE,//均衡天秤
     LEGENDARY_COMBO,//傳說之證
     LAST_STAND//最後的決斷

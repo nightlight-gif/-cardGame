@@ -347,6 +347,7 @@ void Player::InitStates(){
         w->LEGENDARY_COMBO=false;
         //w->atk=0;
         w->DEF=0;
+        w->BaseDEF=0;
 
     }
 }
