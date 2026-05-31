@@ -25,7 +25,7 @@ class monster{
     int BaseATK=5;
     float GrowATK=1.0;
     int BaseDEF = 0;
-    int GrowHP =20;
+    int GrowHP =15;
 
     bool isAlive=true;
     bool hasBloodlust = false;

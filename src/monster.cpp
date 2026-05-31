@@ -31,7 +31,7 @@ void monster::upgradeFromLegendCard() {
     BaseATK += 2;
     ATK = BaseATK;
     GrowATK += 1.0f;
-    maxHP += GrowHP + 20;
+    maxHP += GrowHP + 10;
     HP = maxHP;
     isAlive = true;
 }

@@ -76,6 +76,8 @@ class warrior:public Player{
     bool COMBO_CHANGE = false;
     bool FAIR_TRADE = false;
     bool LEGENDARY_COMBO = false;
+    bool COIN_TO_HP_LIMIT = false;
+    bool UseA=true;
 
     int ComboReachRequirement=5;
     

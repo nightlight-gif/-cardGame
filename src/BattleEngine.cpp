@@ -38,6 +38,17 @@ void BattleEngine::EndPlayerTurn(){
         std::cout << "[DEBUG] 怪物回合重置後 ATK=" << currentMonster->ATK << std::endl;
         ExecuteMonster();
     }
+    
+    // 檢查"餘裕"效果：如果本回合出了這張卡且仍有硬幣，增加 +5 HP 和 +5 maxHP
+    warrior* w = dynamic_cast<warrior*>(player);
+    if (w != nullptr && w->COIN_TO_HP_LIMIT && w->Coin > 0) {
+        w->HP += 5;
+        w->maxHP += 5;
+        std::cout << "[DEBUG] COIN_TO_HP_LIMIT: 硬幣剩餘，增加 +5 HP 和 +5 maxHP. HP=" << w->HP 
+                  << ", maxHP=" << w->maxHP << std::endl;
+    }
+    w->COIN_TO_HP_LIMIT = false;  // 重置效果標記
+    
     player->ResetForNextTurn();
 }
 PlayResult BattleEngine::PlayCard(Card& card) {

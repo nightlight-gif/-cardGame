@@ -43,7 +43,7 @@ void warrior::ComboReached(){
 }
 bool warrior::PlayCardLogic(Card& card){
 
-    if (DEF_DELAY && card.tag == Tag::A) {
+    if (!UseA && card.tag == Tag::A) {
         std::cout << "系統提示：絕對防禦狀態下，無法打出攻擊卡 (A 類)！" << std::endl;
         return false;
     }
@@ -114,15 +114,12 @@ void warrior::ExecuteEffect(CardEffect target){
             if(Combo==1) Coin++;
             break;
         case CardEffect::COIN_TO_HP_LIMIT:
+            // 只標記效果，在回合結束時檢查硬幣
             {
                 warrior* w = dynamic_cast<warrior*>(this);
                 if (w != nullptr) {
-                    if (w->Coin > 0) {
-                        w->maxHP += 5;
-                        std::cout << "[DEBUG] COIN_TO_HP_LIMIT: increased maxHP by 5. New maxHP=" << w->maxHP << std::endl;
-                    } else {
-                        std::cout << "[DEBUG] COIN_TO_HP_LIMIT: no coin to trigger effect." << std::endl;
-                    }
+                    w->COIN_TO_HP_LIMIT = true;
+                    std::cout << "[DEBUG] COIN_TO_HP_LIMIT: 標記效果，將在回合結束時檢查硬幣" << std::endl;
                 }
             }
             break;
@@ -130,6 +127,10 @@ void warrior::ExecuteEffect(CardEffect target){
             HP-=2;
             UseB=false;
             //實作只能使用A牌的邏輯(不能用B牌)
+            break;
+        case CardEffect::LOCK_A_CARD:
+            UseA=false;
+            //實作只能使用B牌的邏輯(不能用A牌)
             break;
         case CardEffect::MONSTER_BUFF_DRAW:
             //實作怪物增強並抽牌的邏輯
@@ -272,6 +273,7 @@ void warrior::ResetForNextTurn(){
         ComboCoin=false;}
     Combo=0;
     is_Fail_End_Turn = false;
+    COIN_TO_HP_LIMIT = false;
 }
 void Player::discardHand(){
     while(!hand.empty()){
@@ -331,6 +333,7 @@ void Player::InitStates(){
         w->nextReq=Tag::None;
         w->maxCoin=2;
         w->UseB=true;
+        w->UseA=true;
         w->is_Fail_End_Turn=false;
         w->ComboCoin=false;
         w->RECOVER=false;
@@ -342,6 +345,8 @@ void Player::InitStates(){
         w->COMBO_CHANGE=false;
         w->FAIR_TRADE=false;
         w->LEGENDARY_COMBO=false;
+        //w->atk=0;
+        w->DEF=0;
 
     }
 }

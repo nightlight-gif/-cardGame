@@ -131,7 +131,19 @@ void BattleManager::GenerateCardChoices(){
     while (cardChoices.size() < 3) {
         int randomIndex = minIndex + (rand() % poolSize);
         Card newCard = CardDatabase::getCard(static_cast<CardID>(randomIndex));
-        cardChoices.push_back(newCard);
+        
+        // 檢查是否已經存在相同的卡牌
+        bool isDuplicate = false;
+        for (const auto& existingCard : cardChoices) {
+            if (existingCard.id == newCard.id) {
+                isDuplicate = true;
+                break;
+            }
+        }
+        
+        if (!isDuplicate) {
+            cardChoices.push_back(newCard);
+        }
     }
 }//從這實作
 
@@ -146,7 +158,19 @@ void BattleManager::GenerateEpicBuffChoices(){
         
         int randomIndex = minEpicIndex + (rand() % poolSize);
         Card newEpicCard = CardDatabase::getCard(static_cast<CardID>(randomIndex));
-        epicBuffChoices.push_back(newEpicCard);
+        
+        // 檢查是否已經存在相同的卡牌
+        bool isDuplicate = false;
+        for (const auto& existingCard : epicBuffChoices) {
+            if (existingCard.id == newEpicCard.id) {
+                isDuplicate = true;
+                break;
+            }
+        }
+        
+        if (!isDuplicate) {
+            epicBuffChoices.push_back(newEpicCard);
+        }
     }
 }
 
@@ -162,7 +186,19 @@ void BattleManager::GenerateLegendCardChoices(){
         
         int randomIndex = minLegendIndex + (rand() % poolSize);
         Card newLegendCard = CardDatabase::getCard(static_cast<CardID>(randomIndex));
-        legendCardChoices.push_back(newLegendCard);
+        
+        // 檢查是否已經存在相同的卡牌
+        bool isDuplicate = false;
+        for (const auto& existingCard : legendCardChoices) {
+            if (existingCard.id == newLegendCard.id) {
+                isDuplicate = true;
+                break;
+            }
+        }
+        
+        if (!isDuplicate) {
+            legendCardChoices.push_back(newLegendCard);
+        }
     }
 }
 
